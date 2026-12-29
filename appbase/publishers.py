@@ -48,6 +48,9 @@ def flaskapi(app, f, jsonify_result=True):
         logger = current_app.logger
         context.current.uid = 0
         context.current.groups = []
+        # Reset per request: context is thread-local and workers reuse threads,
+        # so a request without a cookie would otherwise run as the last user.
+        context.current.sid = None
         session_id = request.cookies.get(SESSION_COOKIE_NAME)
         if session_id:
             if request.environ["REQUEST_METHOD"]:
